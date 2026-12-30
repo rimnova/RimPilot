@@ -23,6 +23,9 @@ class AppPrefs(context: Context) {
     private val _disclosureAccepted = MutableStateFlow(settings.getBoolean(KEY_DISCLOSURE, false))
     val disclosureAccepted: StateFlow<Boolean> = _disclosureAccepted.asStateFlow()
 
+    private val _voiceDisclosureAccepted = MutableStateFlow(settings.getBoolean(KEY_VOICE_DISCLOSURE, false))
+    val voiceDisclosureAccepted: StateFlow<Boolean> = _voiceDisclosureAccepted.asStateFlow()
+
     fun saveApiKey(value: String) {
         keyStore.write(value)
         _hasApiKey.value = true
@@ -53,10 +56,16 @@ class AppPrefs(context: Context) {
         _disclosureAccepted.value = accepted
     }
 
+    fun setVoiceDisclosureAccepted(accepted: Boolean) {
+        settings.edit().putBoolean(KEY_VOICE_DISCLOSURE, accepted).apply()
+        _voiceDisclosureAccepted.value = accepted
+    }
+
     private companion object {
         const val KEY_MODEL = "selected_model"
         const val KEY_BLOCKED = "blocked_packages"
         const val KEY_DISCLOSURE = "screen_disclosure_accepted"
+        const val KEY_VOICE_DISCLOSURE = "voice_disclosure_accepted"
         const val DEFAULT_MODEL = "openai/gpt-4o-mini"
     }
 }

@@ -59,6 +59,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     val model by app.prefs.selectedModel.collectAsState()
     val blocked by app.prefs.blockedPackages.collectAsState()
     val disclosureAccepted by app.prefs.disclosureAccepted.collectAsState()
+    val voiceDisclosureAccepted by app.prefs.voiceDisclosureAccepted.collectAsState()
     val models by app.agent.models.collectAsState()
     val loading by app.agent.loadingModels.collectAsState()
     var apiKey by remember { mutableStateOf("") }
@@ -235,7 +236,36 @@ fun SettingsScreen(onBack: () -> Unit) {
             }
 
             item {
-                Text("04 · برنامه‌های مسدودشده", style = MaterialTheme.typography.titleMedium)
+                Text("04 · ورودی گفتار", style = MaterialTheme.typography.titleMedium)
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                        Text("میکروفون فقط پس از لمس دکمهٔ گفتار فعال می‌شود. در صورت وجود موتور تشخیص آفلاین فارسی در اندروید، همان استفاده می‌شود؛ در غیر این صورت سرویس گفتار انتخاب‌شده در سیستم ممکن است صدا را بیرون از دستگاه پردازش کند.")
+                        Row(
+                            Modifier.fillMaxWidth().padding(top = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text("اجازهٔ استفاده از ورودی گفتار")
+                                Text(
+                                    "با خاموش‌کردن این گزینه، استفاده از میکروفون در RimPilot غیرفعال می‌شود.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = voiceDisclosureAccepted,
+                                onCheckedChange = app.prefs::setVoiceDisclosureAccepted
+                            )
+                        }
+                        Text("پخش پاسخ‌ها با صدای فارسی به موتور تبدیل متن به گفتار نصب‌شده در اندروید وابسته است.",
+                            Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
+            }
+
+            item {
+                Text("05 · برنامه‌های مسدودشده", style = MaterialTheme.typography.titleMedium)
                 Text("در زمان نمایش هرکدام از این برنامه‌ها، RimPilot نباید متن صفحه را بخواند یا اقدامی انجام دهد.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

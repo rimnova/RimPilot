@@ -10,3 +10,6 @@
 - Accessibility is optional and user-controlled; it can be disabled in Android Settings at any time.
 
 Do not submit passwords, one-time codes, payment details, or other secrets to the assistant. Review OpenRouter's privacy and data-retention terms before using confidential information.
+
+- Microphone access is requested only after the user taps the push-to-talk control. The user must separately accept the voice disclosure. RimPilot prefers Android on-device speech recognition when available; the configured system recognizer may otherwise process audio outside the device. Voice consent can be revoked in Settings.
+- Text-to-speech uses the Android speech engine and does not send the assistant's reply back to OpenRouter. Persian voice availability depends on the installed Android TTS engine and voice data.

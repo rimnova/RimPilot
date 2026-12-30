@@ -1,7 +1,11 @@
 package com.rimnova.rimpilot.ui
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,6 +35,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -44,6 +49,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.rimnova.rimpilot.rimPilot
+import com.rimnova.rimpilot.voice.AndroidReplySpeaker
+import com.rimnova.rimpilot.voice.AndroidSpeechInput
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -57,8 +64,55 @@ fun HomeScreen(onSettings: () -> Unit) {
     val pending by agent.pending.collectAsState()
     val hasKey by app.prefs.hasApiKey.collectAsState()
     val accepted by app.prefs.disclosureAccepted.collectAsState()
+    val voiceConsent by app.prefs.voiceDisclosureAccepted.collectAsState()
     val accessibility by app.accessibilityEnabled.collectAsState()
+
     var input by remember { mutableStateOf("") }
+    var voiceStatus by remember { mutableStateOf<String?>(null) }
+    var listening by remember { mutableStateOf(false) }
+    var showVoiceDisclosure by remember { mutableStateOf(false) }
+
+    val speaker = remember(context) { AndroidReplySpeaker(context) }
+    val speakerAvailable by speaker.available.collectAsState()
+    DisposableEffect(speaker) {
+        onDispose { speaker.destroy() }
+    }
+
+    val voiceInput = remember(context) {
+        AndroidSpeechInput(
+            context = context,
+            onListeningChanged = { listening = it },
+            onResult = { recognized ->
+                input = if (input.isBlank()) recognized else input.trimEnd() + " " + recognized
+                voiceStatus = "متن گفتار به کادر پیام اضافه شد؛ پیش از ارسال می‌توانی ویرایشش کنی."
+            },
+            onError = { voiceStatus = it }
+        )
+    }
+    DisposableEffect(voiceInput) {
+        onDispose { voiceInput.destroy() }
+    }
+
+    val microphonePermission = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            voiceStatus = null
+            voiceInput.start()
+        } else {
+            voiceStatus = "مجوز میکروفون داده نشد."
+        }
+    }
+
+    val startVoice: () -> Unit = {
+        voiceStatus = null
+        if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            voiceInput.start()
+        } else {
+            microphonePermission.launch(Manifest.permission.RECORD_AUDIO)
+        }
+    }
+
     val listState = rememberLazyListState()
 
     LaunchedEffect(messages.size) {
@@ -73,6 +127,26 @@ fun HomeScreen(onSettings: () -> Unit) {
             text = { Text(request.summary) },
             confirmButton = { Button(onClick = { agent.decidePending(true) }) { Text("تأیید می‌کنم") } },
             dismissButton = { TextButton(onClick = { agent.decidePending(false) }) { Text("لغو") } }
+        )
+    }
+
+    if (showVoiceDisclosure) {
+        AlertDialog(
+            onDismissRequest = { showVoiceDisclosure = false },
+            title = { Text("حریم خصوصی ورودی گفتار") },
+            text = {
+                Text("با لمس میکروفون، صدا برای تبدیل به متن به سرویس تشخیص گفتار اندروید داده می‌شود. RimPilot تشخیص آفلاین روی دستگاه را در صورت پشتیبانی ترجیح می‌دهد؛ در غیر این صورت سرویس گفتار تنظیم‌شده در سیستم ممکن است صدا را به سرورهای خودش ارسال کند. می‌توانی این اجازه را بعداً از تنظیمات لغو کنی.")
+            },
+            confirmButton = {
+                Button(onClick = {
+                    app.prefs.setVoiceDisclosureAccepted(true)
+                    showVoiceDisclosure = false
+                    startVoice()
+                }) { Text("می‌پذیرم و ادامه می‌دهم") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showVoiceDisclosure = false }) { Text("فعلاً نه") }
+            }
         )
     }
 
@@ -139,7 +213,18 @@ fun HomeScreen(onSettings: () -> Unit) {
                     modifier = Modifier.weight(1f).fillMaxWidth().padding(vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    items(messages, key = { it.id }) { message -> ChatBubble(message.role, message.content) }
+                    items(messages, key = { it.id }) { message ->
+                        ChatBubble(
+                            role = message.role,
+                            content = message.content,
+                            canSpeak = speakerAvailable,
+                            onSpeak = {
+                                if (!speaker.speak(message.content)) {
+                                    voiceStatus = "موتور گفتار فارسی در اندروید آماده یا نصب نیست."
+                                }
+                            }
+                        )
+                    }
                     if (busy) {
                         item {
                             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -149,6 +234,21 @@ fun HomeScreen(onSettings: () -> Unit) {
                         }
                     }
                 }
+            }
+
+            if (listening) {
+                Text("در حال گوش‌دادن… برای پایان ضبط، دکمهٔ میکروفون را بزن.",
+                    Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    style = MaterialTheme.typography.labelMedium)
+            }
+            if (voiceStatus != null) {
+                Text(
+                    voiceStatus ?: "",
+                    Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.labelSmall
+                )
             }
 
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp),
@@ -167,10 +267,24 @@ fun HomeScreen(onSettings: () -> Unit) {
                         agent.send(value)
                     })
                 )
+                OutlinedButton(
+                    enabled = !busy,
+                    onClick = {
+                        if (listening) {
+                            voiceInput.stop()
+                        } else if (voiceConsent) {
+                            startVoice()
+                        } else {
+                            showVoiceDisclosure = true
+                        }
+                    }
+                ) { Text(if (listening) "پایان" else "🎙") }
+
                 if (busy) OutlinedButton(onClick = agent::stop) { Text("توقف") }
                 else Button(enabled = input.isNotBlank(), onClick = {
                     val value = input
                     input = ""
+                    voiceStatus = null
                     agent.send(value)
                 }) { Text("ارسال") }
             }
@@ -193,7 +307,12 @@ private fun InfoCard(title: String, body: String, action: String, onAction: () -
 }
 
 @Composable
-private fun ChatBubble(role: String, content: String) {
+private fun ChatBubble(
+    role: String,
+    content: String,
+    canSpeak: Boolean,
+    onSpeak: () -> Unit
+) {
     val user = role == "user"
     Row(Modifier.fillMaxWidth(), horizontalArrangement = if (user) Arrangement.End else Arrangement.Start) {
         Surface(
@@ -207,6 +326,9 @@ private fun ChatBubble(role: String, content: String) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold)
                 Text(content, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface)
+                if (!user && canSpeak) {
+                    TextButton(onClick = onSpeak, modifier = Modifier.align(Alignment.End)) { Text("پخش صوتی") }
+                }
             }
         }
     }
