@@ -117,7 +117,12 @@ class RimPilotAgent(context: Context, private val prefs: AppPrefs) {
     }
 
     fun decidePending(approved: Boolean) {
-        approval?.takeIf { !it.isCompleted }?.complete(approved)
+        if (approved) {
+            approval?.takeIf { !it.isCompleted }?.complete(true)
+        } else {
+            // Rejecting an approval from the in-context overlay stops the whole current turn.
+            stop()
+        }
     }
 
     fun stop() {
@@ -199,7 +204,11 @@ class RimPilotAgent(context: Context, private val prefs: AppPrefs) {
         _pending.value = PendingConfirmation(name, summary)
         val service = PilotAccessibilityService.current
         val overlayShown = service?.showApprovalOverlay(summary) { approved ->
-            if (!decision.isCompleted) decision.complete(approved)
+            if (approved) {
+                if (!decision.isCompleted) decision.complete(true)
+            } else {
+                activeTurn?.cancel()
+            }
         } == true
         return try {
             withTimeoutOrNull(APPROVAL_TIMEOUT_MS) { decision.await() } ?: false

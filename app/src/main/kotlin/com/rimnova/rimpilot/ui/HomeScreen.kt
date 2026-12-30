@@ -138,7 +138,7 @@ fun HomeScreen(onSettings: () -> Unit) {
             title = { Text("تأیید دسترسی") },
             text = { Text(request.summary) },
             confirmButton = { Button(onClick = { agent.decidePending(true) }) { Text("تأیید می‌کنم") } },
-            dismissButton = { TextButton(onClick = { agent.decidePending(false) }) { Text("لغو") } }
+            dismissButton = { TextButton(onClick = { agent.decidePending(false) }) { Text("توقف پاسخ") } }
         )
     }
 

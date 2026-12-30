@@ -71,7 +71,7 @@ class PilotAccessibilityService : AccessibilityService() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.END
             }
-            val cancel = Button(this).apply { text = "لغو" }
+            val cancel = Button(this).apply { text = "توقف درخواست" }
             val allow = Button(this).apply { text = "اجازه می‌دهم" }
             actions.addView(cancel, LinearLayout.LayoutParams(0, dp(48), 1f))
             actions.addView(allow, LinearLayout.LayoutParams(0, dp(48), 1f))
