@@ -8,6 +8,11 @@ on:
 permissions:
   contents: read
 
+# Keep only the newest Android build for a branch. Older queued builds are superseded by later commits.
+concurrency:
+  group: rimpilot-android-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-latest
