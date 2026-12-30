@@ -274,9 +274,13 @@ fun HomeScreen(onSettings: () -> Unit) {
                     enabled = !busy,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = {
-                        val value = input
-                        input = ""
-                        agent.send(value)
+                        if (!hasKey) {
+                            onSettings()
+                        } else {
+                            val value = input
+                            input = ""
+                            agent.send(value)
+                        }
                     })
                 )
                 OutlinedButton(

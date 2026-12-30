@@ -84,6 +84,7 @@ fun SettingsScreen(onBack: () -> Unit) {
             text = { Text("کلید OpenRouter از حافظهٔ رمزگذاری‌شدهٔ این دستگاه حذف شود؟") },
             confirmButton = {
                 Button(onClick = {
+                    app.agent.stop()
                     app.prefs.clearApiKey()
                     apiKey = ""
                     clearConfirm = false
@@ -142,6 +143,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                                 enabled = apiKey.isNotBlank(),
                                 onClick = {
                                     runCatching {
+                                        app.agent.stop()
                                         app.prefs.saveApiKey(apiKey.trim())
                                         apiKey = ""
                                         status = "کلید به‌صورت رمزگذاری‌شده ذخیره شد."
@@ -244,7 +246,10 @@ fun SettingsScreen(onBack: () -> Unit) {
                             }
                             Switch(
                                 checked = disclosureAccepted,
-                                onCheckedChange = app.prefs::setDisclosureAccepted
+                                onCheckedChange = { accepted ->
+                                    if (!accepted) app.agent.stop()
+                                    app.prefs.setDisclosureAccepted(accepted)
+                                }
                             )
                         }
                         TextButton(onClick = {
