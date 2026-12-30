@@ -89,7 +89,10 @@ class AccessibilityPhone(context: Context) : PhoneActions {
     }
 
     override suspend fun launcherApps(): List<LauncherApp> = withContext(Dispatchers.Default) { launcher.apps() }
-    override suspend fun launch(app: LauncherApp): Boolean = AppLauncher(service ?: return false).launch(app)
+    override suspend fun launch(app: LauncherApp): Boolean {
+        val target = service ?: return false
+        return AppLauncher(target).launch(app)
+    }
     override fun homePackages(): Set<String> = launcher.homePackages()
 
     override suspend fun screenshot(maxSide: Int, quality: Double): Screenshot {
