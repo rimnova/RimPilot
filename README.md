@@ -15,6 +15,7 @@ The original Android foundation and its Apache-2.0 notices have been imported. T
 - Screen contents are sent to the model only when the agent requests the screen-reading tool and the user has accepted the privacy disclosure.
 - Persian push-to-talk input uses Android speech recognition, preferring on-device recognition where available. Voice input has a separate consent switch; otherwise the configured system recognizer may process audio externally.
 - Assistant replies can be spoken with the installed Android Persian text-to-speech voice.
+- Optional local chat history is off by default. When enabled, only user text and final assistant replies are encrypted on-device; screen snapshots and tool results are never persisted.
 - Password fields are excluded from screen reading and text entry.
 - Taps, swipes, opening apps and text insertion require an in-app confirmation.
 - Blocked apps fail closed. There is no arbitrary shell, script, or remote command execution tool.

@@ -60,6 +60,8 @@ fun SettingsScreen(onBack: () -> Unit) {
     val blocked by app.prefs.blockedPackages.collectAsState()
     val disclosureAccepted by app.prefs.disclosureAccepted.collectAsState()
     val voiceDisclosureAccepted by app.prefs.voiceDisclosureAccepted.collectAsState()
+    val saveConversationHistory by app.prefs.saveConversationHistory.collectAsState()
+    val agentBusy by app.agent.busy.collectAsState()
     val models by app.agent.models.collectAsState()
     val loading by app.agent.loadingModels.collectAsState()
     var apiKey by remember { mutableStateOf("") }
@@ -67,6 +69,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     var status by remember { mutableStateOf<String?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
     var clearConfirm by remember { mutableStateOf(false) }
+    var clearHistoryConfirm by remember { mutableStateOf(false) }
     val installedApps = remember(context) {
         runCatching {
             AppLauncher(context).apps().filterNot { it.packageName == context.packageName }
@@ -88,6 +91,22 @@ fun SettingsScreen(onBack: () -> Unit) {
                 }) { Text("حذف") }
             },
             dismissButton = { TextButton(onClick = { clearConfirm = false }) { Text("انصراف") } }
+        )
+    }
+
+    if (clearHistoryConfirm) {
+        AlertDialog(
+            onDismissRequest = { clearHistoryConfirm = false },
+            title = { Text("پاک‌کردن تاریخچه") },
+            text = { Text("همهٔ پیام‌های ذخیره‌شدهٔ RimPilot از این دستگاه حذف شوند؟ این کار قابل بازگشت نیست.") },
+            confirmButton = {
+                Button(onClick = {
+                    app.agent.clearConversation()
+                    clearHistoryConfirm = false
+                    status = "تاریخچهٔ گفتگو پاک شد."
+                }) { Text("پاک‌کردن") }
+            },
+            dismissButton = { TextButton(onClick = { clearHistoryConfirm = false }) { Text("انصراف") } }
         )
     }
 
@@ -265,7 +284,39 @@ fun SettingsScreen(onBack: () -> Unit) {
             }
 
             item {
-                Text("05 · برنامه‌های مسدودشده", style = MaterialTheme.typography.titleMedium)
+                Text("05 · تاریخچهٔ گفتگو", style = MaterialTheme.typography.titleMedium)
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                        Text("ذخیرهٔ تاریخچه به‌صورت پیش‌فرض خاموش است. با روشن‌کردن آن، پیام‌های متنی تو و پاسخ‌های نهایی دستیار روی همین دستگاه رمزگذاری می‌شوند. متن صفحه، خروجی ابزارهای گوشی و کلید API ذخیره نمی‌شوند.")
+                        Row(
+                            Modifier.fillMaxWidth().padding(top = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text("ذخیرهٔ رمزگذاری‌شدهٔ گفتگو")
+                                Text(
+                                    if (saveConversationHistory) "آخرین ۱۰۰ پیام متنی نگهداری می‌شوند."
+                                    else "تاریخچه پس از بسته‌شدن برنامه باقی نمی‌ماند.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = saveConversationHistory,
+                                onCheckedChange = app.agent::setConversationPersistence
+                            )
+                        }
+                        OutlinedButton(
+                            onClick = { clearHistoryConfirm = true },
+                            enabled = !agentBusy,
+                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp)
+                        ) { Text("پاک‌کردن تاریخچهٔ گفتگو") }
+                    }
+                }
+            }
+
+            item {
+                Text("06 · برنامه‌های مسدودشده", style = MaterialTheme.typography.titleMedium)
                 Text("در زمان نمایش هرکدام از این برنامه‌ها، RimPilot نباید متن صفحه را بخواند یا اقدامی انجام دهد.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
