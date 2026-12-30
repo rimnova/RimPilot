@@ -1,11 +1,36 @@
+# Gradle and Kotlin build outputs
 .gradle/
 .kotlin/
 build/
+**/build/
 local.properties
+
+# IDE state
 *.iml
 .idea/
 captures/
+
+# Signing keys and certificates
 *.keystore
 *.jks
-# Pairing files carry Muse tokens: never commit one.
-*muse-pairing*.json
+*.p12
+*.pfx
+*.pem
+*.key
+*.mobileprovision
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+secrets.properties
+keystore.properties
+
+# Generated Android packages
+*.apk
+*.aab
+*.ap_
+
+# Crash logs and local captures
+*.hprof
+*.log
