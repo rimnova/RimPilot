@@ -50,7 +50,7 @@ class AndroidSpeechInput(
 
                 override fun onError(error: Int) {
                     onListeningChanged(false)
-                    onError(messageFor(error))
+                    if (error != SpeechRecognizer.ERROR_CLIENT) onError(messageFor(error))
                 }
 
                 override fun onResults(results: Bundle?) {

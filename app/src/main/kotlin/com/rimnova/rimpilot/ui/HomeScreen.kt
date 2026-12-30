@@ -34,6 +34,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -74,9 +77,6 @@ fun HomeScreen(onSettings: () -> Unit) {
 
     val speaker = remember(context) { AndroidReplySpeaker(context) }
     val speakerAvailable by speaker.available.collectAsState()
-    DisposableEffect(speaker) {
-        onDispose { speaker.destroy() }
-    }
 
     val voiceInput = remember(context) {
         AndroidSpeechInput(
@@ -89,8 +89,20 @@ fun HomeScreen(onSettings: () -> Unit) {
             onError = { voiceStatus = it }
         )
     }
-    DisposableEffect(voiceInput) {
-        onDispose { voiceInput.destroy() }
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner, voiceInput, speaker) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP) {
+                voiceInput.cancel()
+                speaker.stop()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+            voiceInput.destroy()
+            speaker.destroy()
+        }
     }
 
     val microphonePermission = rememberLauncherForActivityResult(
