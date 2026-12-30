@@ -6,7 +6,7 @@ RimPilot is an independent Android AI assistant powered by OpenRouter, with opti
 
 ## Project status
 
-The original Android foundation and its Apache-2.0 notices have been imported. The Muse runtime integration is being replaced with a direct OpenRouter client and a local, permission-gated phone-action layer. This is an active development build, not a released APK.
+The original Android foundation and its Apache-2.0 notices have been imported. The Muse runtime, pairing and relay code have been removed from the active app. RimPilot now has a direct OpenRouter client, local permission-gated phone tools, Persian push-to-talk and text-to-speech, and optional encrypted chat history. This is an active development build, not a released or device-verified APK.
 
 ## Principles
 
