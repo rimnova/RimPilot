@@ -78,7 +78,11 @@ class AccessibilityPhone(context: Context) : PhoneActions {
         return GestureDriver(s, display).swipe(fromX, fromY, toX, toY, durationMs)
     }
 
-    override suspend fun global(action: GlobalAction): Boolean = service?.performGlobalAction(GlobalKeys.id(action) ?: return false) == true
+    override suspend fun global(action: GlobalAction): Boolean {
+        val target = service ?: return false
+        val id = GlobalKeys.id(action) ?: return false
+        return target.performGlobalAction(id)
+    }
 
     override suspend fun scroll(forward: Boolean): Boolean = withContext(Dispatchers.Default) {
         val s = service ?: return@withContext false
