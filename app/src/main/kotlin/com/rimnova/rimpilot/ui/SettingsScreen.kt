@@ -41,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.rimnova.rimpilot.a11y.AppLauncher
 import com.rimnova.rimpilot.rimPilot
@@ -110,7 +112,8 @@ fun SettingsScreen(onBack: () -> Unit) {
                             modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
                             label = { Text("OpenRouter API Key") },
                             singleLine = true,
-                            visualTransformation = PasswordVisualTransformation()
+                            visualTransformation = PasswordVisualTransformation(),
+                            textStyle = TextStyle(textDirection = TextDirection.Ltr)
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Button(
@@ -143,7 +146,8 @@ fun SettingsScreen(onBack: () -> Unit) {
                             onValueChange = { modelInput = it },
                             modifier = Modifier.fillMaxWidth(),
                             label = { Text("شناسهٔ مدل") },
-                            singleLine = true
+                            singleLine = true,
+                            textStyle = TextStyle(textDirection = TextDirection.Ltr)
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Button(onClick = {

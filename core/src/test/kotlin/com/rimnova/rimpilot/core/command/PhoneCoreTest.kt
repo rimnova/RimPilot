@@ -2,6 +2,7 @@ package com.rimnova.rimpilot.core.command
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -19,7 +20,7 @@ class PhoneCoreTest {
     fun backspaceRemovesWholeUnicodeCodePoint() {
         val result = TextInsert.backspace(TextField("a😀", 3, 3))
         assertEquals(TextInsert.Edit("a", 1), result)
-        assertEquals(null, TextInsert.backspace(TextField("", 0, 0)))
+        assertNull(TextInsert.backspace(TextField("", 0, 0)))
     }
 
     @Test
