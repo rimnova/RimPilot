@@ -33,7 +33,7 @@ class PhoneCoreTest {
         val result = ScreenItems.arrange(listOf(item), 100.0, 100.0).single()
         assertEquals(ScreenItems.PASSWORD_TEXT, result.text)
         assertTrue(result.password)
-        assertEquals(0.0, result.left)
+        assertEquals(0.0, result.left, 0.0001)
     }
 
     @Test
@@ -48,7 +48,7 @@ class PhoneCoreTest {
         val stroke = SwipeGeometry.direction("down", 400.0, 800.0)!!
         assertTrue(stroke.first.x in 0.0..400.0)
         assertTrue(stroke.second.y in 0.0..800.0)
-        assertEquals(null, SwipeGeometry.direction("diagonal", 400.0, 800.0))
+        assertNull(SwipeGeometry.direction("diagonal", 400.0, 800.0))
         assertEquals(Point(398.0, 2.0), SwipeGeometry.clamp(Point(900.0, -4.0), 400.0, 800.0))
     }
 
