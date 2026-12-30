@@ -11,7 +11,7 @@ import android.view.Display
 import com.rimnova.rimpilot.core.command.Point
 
 /**
- * The whole display (system bars included), in pixels and dp; Muse's coordinates are dp. Read from the
+ * The whole display (system bars included), in pixels and dp; RimPilot's screen coordinates are dp. Read from the
  * DisplayManager, which any context may use (a service has no window to ask WindowManager about).
  */
 class DisplayInfo(private val context: Context) {
