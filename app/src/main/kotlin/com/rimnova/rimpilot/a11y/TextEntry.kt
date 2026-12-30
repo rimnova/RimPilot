@@ -17,7 +17,7 @@ import com.rimnova.rimpilot.core.command.TextField
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-/** Text entry into the focused field: set_text, paste and the accessibility input method (DESIGN.md 6.3). */
+/** Text entry into the focused field: set_text, paste and the accessibility input method (the Android text-entry design). */
 class TextEntry(private val service: AccessibilityService) {
     fun focused(): TextField? {
         val node = service.findFocus(AccessibilityNodeInfo.FOCUS_INPUT) ?: return null
@@ -45,7 +45,7 @@ class TextEntry(private val service: AccessibilityService) {
      */
     suspend fun paste(field: TextField, text: String, replaceAll: Boolean): Boolean {
         val node = field.ref as? AccessibilityNodeInfo ?: return false
-        val clip = ClipData.newPlainText("MuseDive", text)
+        val clip = ClipData.newPlainText("RimPilot", text)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             clip.description.extras = PersistableBundle().apply { putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true) }
         }

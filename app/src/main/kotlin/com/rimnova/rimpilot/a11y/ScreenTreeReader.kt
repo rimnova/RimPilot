@@ -13,7 +13,7 @@ import com.rimnova.rimpilot.core.command.ScreenItems
 import com.rimnova.rimpilot.core.command.ScreenSnapshot
 
 /**
- * Reads the visible windows' accessibility trees into screen texts with their boxes in dp (DESIGN.md 7.2).
+ * Reads the visible windows' accessibility trees into screen texts with their boxes in dp (the screen-reading design).
  * Password fields are never read; texts under a window that covers them (a dialog, the notification shade) are
  * left out, as they are not visible.
  */

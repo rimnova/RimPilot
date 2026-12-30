@@ -42,12 +42,12 @@ data class ScreenSnapshot(
     val visiblePackages: Set<String> = setOfNotNull(packageName),
 )
 
-/** Turns the reader's raw nodes into the `texts` RimPilot gets: the iPhone's `{text, x, y, w, h}` shape and order. */
+/** Turns the reader's raw nodes into the `texts` RimPilot gets: the source action's `{text, x, y, w, h}` shape and order. */
 object ScreenItems {
     const val MAX_ITEMS = 300
     const val MAX_CHARS = 200
     const val PASSWORD_TEXT = "[password field]"
-    /** Texts whose centres are within this share of the screen height count as one row (the iPhone's 0.015). */
+    /** Texts whose centres are within this share of the screen height count as one row (the source action's 0.015). */
     const val ROW_SHARE = 0.015
 
     fun arrange(raw: List<ScreenItem>, width: Double, height: Double): List<ScreenItem> {

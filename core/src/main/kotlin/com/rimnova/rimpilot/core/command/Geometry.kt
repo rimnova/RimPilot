@@ -9,7 +9,7 @@ data class Point(val x: Double, val y: Double)
 
 /** The iPhone's swipe strokes, in dp. */
 object SwipeGeometry {
-    /** Inset from the screen edge for every touch (the iPhone's 2 points). */
+    /** Inset from the screen edge for every touch (the source action's 2 points). */
     const val EDGE = 2.0
 
     /** `down` scrolls the list down: the finger moves up. Null for an unknown direction. */
@@ -26,7 +26,7 @@ object SwipeGeometry {
         Point(p.x.coerceIn(EDGE, maxOf(EDGE, width - EDGE)), p.y.coerceIn(EDGE, maxOf(EDGE, height - EDGE)))
 
     /**
-     * Stroke time for the iPhone's `speed` (1–40, default 12): 3600 / speed ms, 90–1500 ms. 12 gives 300 ms, a
+     * Stroke time for the source action's `speed` (1–40, default 12): 3600 / speed ms, 90–1500 ms. 12 gives 300 ms, a
      * brisk scroll that still stops where a list ends; below 90 ms Android may read a fling as a tap.
      */
     fun durationMs(speed: Int?): Long = (3600.0 / (speed ?: 12).coerceIn(1, 40)).toLong().coerceIn(90, 1500)
