@@ -6,12 +6,12 @@ package com.rimnova.rimpilot.core.command
 import java.text.Normalizer
 import java.util.Locale
 
-/** Comparing screen texts with labels RimPilot names, as the iPhone does. */
+/** Compares visible screen labels using locale-stable, case- and width-insensitive matching. */
 object ScreenText {
     private val spaces = Regex("\\s+")
 
     /**
-     * Case, width and spacing folded (the iPhone's `.caseInsensitive, .widthInsensitive` and collapsed spaces).
+     * Case, width and spacing folded (case- and width-insensitive matching with collapsed spaces).
      * Only the half/full-width forms are normalised, so circled digits and the like stay as they are.
      */
     fun fold(text: String): String {

@@ -5,7 +5,7 @@ package com.rimnova.rimpilot.core.command
 
 import java.util.Locale
 
-/** How `phone.type` puts text into a field. */
+/** How RimPilot inserts text into the currently focused field. */
 enum class TypeMethod(val wire: String) {
     SET_TEXT("set_text"),
     PASTE("paste"),
@@ -13,17 +13,15 @@ enum class TypeMethod(val wire: String) {
 
     companion object {
         /**
-         * The methods to try, in order, for the `method` RimPilot asked for. legacy action aliases still work:
-         * `keyboard_ext` → set_text, `clipboard_hop` → paste, `hid`/`romaji` → ime (set_text without the input
-         * method). Null for an unknown name.
+         * The methods to try, in order, for a requested text-entry strategy. Null for an unknown name.
          */
         fun chain(requested: String?, imeAccess: Boolean): List<TypeMethod>? {
             val auto = if (imeAccess) listOf(SET_TEXT, PASTE, IME) else listOf(SET_TEXT, PASTE)
             return when (requested?.trim()?.lowercase(Locale.ROOT)?.ifEmpty { null } ?: "auto") {
                 "auto" -> auto
-                "set_text", "keyboard_ext" -> listOf(SET_TEXT)
-                "paste", "clipboard_hop" -> listOf(PASTE)
-                "ime", "hid", "romaji" -> if (imeAccess) listOf(IME) else listOf(SET_TEXT)
+                "set_text" -> listOf(SET_TEXT)
+                "paste" -> listOf(PASTE)
+                "ime" -> if (imeAccess) listOf(IME) else listOf(SET_TEXT)
                 else -> null
             }
         }

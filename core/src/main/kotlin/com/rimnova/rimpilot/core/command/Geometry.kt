@@ -7,7 +7,7 @@ import java.util.Locale
 
 data class Point(val x: Double, val y: Double)
 
-/** The iPhone's swipe strokes, in dp. */
+/** Standard Android touch swipe paths, in dp. */
 object SwipeGeometry {
     /** Inset from the screen edge for every touch (the source action's 2 points). */
     const val EDGE = 2.0
