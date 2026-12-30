@@ -21,12 +21,15 @@ class PhoneToolExecutor(context: Context, private val prefs: AppPrefs) {
     fun requiresApproval(name: String): Boolean =
         name in setOf("phone.tap", "phone.type_text", "phone.swipe", "phone.open_app")
 
-    fun approvalSummary(name: String, args: JSONObject): String = when (name) {
-        "phone.tap" -> "روی «" + args.optString("label").ifBlank { "مختصات صفحه" } + "» ضربه بزنم؟"
-        "phone.type_text" -> "این متن را در کادر فعال وارد کنم؟\n" + args.optString("text").take(160)
-        "phone.swipe" -> "صفحه را به جهت «" + args.optString("direction") + "» حرکت بدهم؟"
-        "phone.open_app" -> "برنامهٔ «" + args.optString("name") + "» را باز کنم؟"
-        else -> "این عملیات را اجرا کنم؟"
+    fun approvalSummary(name: String, args: JSONObject): String {
+        val targetApp = phone.activePackage()?.let { "در برنامهٔ $it" } ?: "در برنامهٔ فعال"
+        return when (name) {
+            "phone.tap" -> "روی «" + args.optString("label").ifBlank { "مختصات صفحه" } + "» $targetApp ضربه بزنم؟"
+            "phone.type_text" -> "این متن را $targetApp در کادر فعال وارد کنم؟\n" + args.optString("text").take(160)
+            "phone.swipe" -> "صفحهٔ $targetApp را به جهت «" + args.optString("direction") + "» حرکت بدهم؟"
+            "phone.open_app" -> "برنامهٔ «" + args.optString("name") + "» را باز کنم؟"
+            else -> "این عملیات را اجرا کنم؟"
+        }
     }
 
     suspend fun execute(name: String, args: JSONObject): JSONObject = try {
@@ -48,12 +51,11 @@ class PhoneToolExecutor(context: Context, private val prefs: AppPrefs) {
         failure(error.message?.take(240)?.takeIf { it.isNotBlank() } ?: "The phone operation failed.")
     }
 
-    private fun requireReady(): JSONObject? {
+    private fun requireReady(allowBlockedVisible: Boolean = false): JSONObject? {
         if (!phone.readiness().accessibility) {
             return failure("RimPilot device control is not enabled. Turn on the Accessibility service in Android Settings.")
         }
-        val blocked = prefs.blockedPackages.value
-        if (phone.visiblePackages().any { it in blocked }) {
+        if (!allowBlockedVisible && phone.visiblePackages().any { it in prefs.blockedPackages.value }) {
             return failure("Action blocked because a protected app is visible.")
         }
         return null
@@ -87,7 +89,7 @@ class PhoneToolExecutor(context: Context, private val prefs: AppPrefs) {
     }
 
     private suspend fun listApps(): JSONObject {
-        val readyError = requireReady()
+        val readyError = requireReady(allowBlockedVisible = true)
         if (readyError != null) return readyError
         val blocked = prefs.blockedPackages.value
         val apps = JSONArray()
@@ -100,7 +102,8 @@ class PhoneToolExecutor(context: Context, private val prefs: AppPrefs) {
     }
 
     private suspend fun openApp(args: JSONObject): JSONObject {
-        val readyError = requireReady()
+        // Launching a permitted app is an intentional escape route from a protected foreground app.
+        val readyError = requireReady(allowBlockedVisible = true)
         if (readyError != null) return readyError
         val name = args.optString("name").trim()
         if (name.isEmpty()) return failure("Provide an app name.")
@@ -182,7 +185,8 @@ class PhoneToolExecutor(context: Context, private val prefs: AppPrefs) {
     }
 
     private suspend fun global(action: GlobalAction, label: String): JSONObject {
-        val readyError = requireReady()
+        // Back and Home must remain available so the owner can leave a protected app.
+        val readyError = requireReady(allowBlockedVisible = true)
         if (readyError != null) return readyError
         if (!phone.global(action)) return failure("Android did not accept " + label + ".")
         return JSONObject().put("ok", true).put("result", label + " action sent.")

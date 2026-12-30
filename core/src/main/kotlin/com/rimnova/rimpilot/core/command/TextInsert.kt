@@ -13,7 +13,7 @@ enum class TypeMethod(val wire: String) {
 
     companion object {
         /**
-         * The methods to try, in order, for the `method` RimPilot asked for. iPhone names still work:
+         * The methods to try, in order, for the `method` RimPilot asked for. legacy action aliases still work:
          * `keyboard_ext` → set_text, `clipboard_hop` → paste, `hid`/`romaji` → ime (set_text without the input
          * method). Null for an unknown name.
          */

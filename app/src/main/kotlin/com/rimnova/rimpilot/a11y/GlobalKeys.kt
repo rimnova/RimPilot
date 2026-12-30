@@ -16,7 +16,7 @@ import com.rimnova.rimpilot.core.command.KeyAction
 import com.rimnova.rimpilot.core.command.TextField
 import com.rimnova.rimpilot.core.command.TextInsert
 
-/** `phone.key` on Android (DESIGN.md 6.4): global actions, input-method keys, and node actions as fallbacks. */
+/** `phone.key` on Android (the Android key-action mapping): global actions, input-method keys, and node actions as fallbacks. */
 object GlobalKeys {
     fun id(action: GlobalAction): Int? = when (action) {
         GlobalAction.BACK -> AccessibilityService.GLOBAL_ACTION_BACK

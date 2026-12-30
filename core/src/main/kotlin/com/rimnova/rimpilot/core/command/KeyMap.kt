@@ -18,7 +18,7 @@ enum class ImeKey { TAB, SPACE, UP, DOWN, LEFT, RIGHT }
 
 enum class EditOp { SELECT_ALL, COPY, CUT, PASTE }
 
-/** `phone.key` names as the iPhone takes them, mapped to what Android can press (DESIGN.md 6.4). */
+/** `phone.key` names mapped to the Android key events available to RimPilot. */
 object KeyMap {
     private val names: Map<String, KeyAction> = buildMap {
         listOf("enter", "return").forEach { put(it, KeyAction.Enter) }
