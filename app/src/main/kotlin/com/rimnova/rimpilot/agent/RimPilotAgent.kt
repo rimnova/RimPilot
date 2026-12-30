@@ -4,6 +4,7 @@ import android.content.Context
 import com.rimnova.rimpilot.AppPrefs
 import com.rimnova.rimpilot.ai.OpenRouterClient
 import com.rimnova.rimpilot.ai.OpenRouterModel
+import com.rimnova.rimpilot.a11y.PilotAccessibilityService
 import com.rimnova.rimpilot.phone.PhoneToolExecutor
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
@@ -166,10 +167,16 @@ class RimPilotAgent(context: Context, private val prefs: AppPrefs) {
         val decision = CompletableDeferred<Boolean>()
         approval?.complete(false)
         approval = decision
-        _pending.value = PendingConfirmation(name, phoneTools.approvalSummary(name, args))
+        val summary = phoneTools.approvalSummary(name, args)
+        _pending.value = PendingConfirmation(name, summary)
+        val service = PilotAccessibilityService.current
+        val overlayShown = service?.showApprovalOverlay(summary) { approved ->
+            if (!decision.isCompleted) decision.complete(approved)
+        } == true
         return try {
             withTimeoutOrNull(APPROVAL_TIMEOUT_MS) { decision.await() } ?: false
         } finally {
+            if (overlayShown) service?.hideApprovalOverlay()
             if (approval === decision) approval = null
             _pending.value = null
         }

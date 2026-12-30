@@ -5,7 +5,7 @@
 - Screen text is sent to OpenRouter only after the user accepts the disclosure and the assistant explicitly invokes the screen-reading tool.
 - Password fields are redacted by the Android Accessibility reader; text insertion refuses password fields.
 - The user can block apps. Reading or acting fails closed whenever a blocked app is visible.
-- Taps, swipes, app launches, and text insertion require confirmation in the app.
+- Taps, swipes, app launches, and text insertion require confirmation. When Accessibility is enabled, approval appears as a small Accessibility overlay over the target app; the fallback confirmation is shown in RimPilot.
 - The model can call only the functions declared by RimPilot. No shell or arbitrary-code tool exists.
 - Accessibility is optional and user-controlled; it can be disabled in Android Settings at any time.
 

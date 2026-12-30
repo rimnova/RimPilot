@@ -45,7 +45,7 @@ class PhoneToolExecutor(context: Context, private val prefs: AppPrefs) {
     } catch (error: SecurityException) {
         failure("Android denied this operation. Check the Accessibility permission.")
     } catch (error: Exception) {
-        failure(error.message?.take(240)?.ifBlank { null } ?: "The phone operation failed.")
+        failure(error.message?.take(240)?.takeIf { it.isNotBlank() } ?: "The phone operation failed.")
     }
 
     private fun requireReady(): JSONObject? {
@@ -110,8 +110,14 @@ class PhoneToolExecutor(context: Context, private val prefs: AppPrefs) {
         if (app.packageName in prefs.blockedPackages.value || app.packageName == appContext.packageName) {
             return failure("This app is protected by the owner's settings.")
         }
-        if (!phone.launch(app)) return failure("Android could not open that app.")
-        return JSONObject().put("ok", true).put("opened", app.label)
+        if (!phone.launch(app)) return failure("Android could not start that app.")
+        repeat(12) {
+            if (phone.activePackage() == app.packageName) {
+                return JSONObject().put("ok", true).put("opened", app.label)
+            }
+            kotlinx.coroutines.delay(250)
+        }
+        return failure("Android started the app, but it did not become the active screen.")
     }
 
     private suspend fun tap(args: JSONObject): JSONObject {
@@ -127,8 +133,10 @@ class PhoneToolExecutor(context: Context, private val prefs: AppPrefs) {
             Point(target.centerX, target.centerY) to target
         } else {
             if (!args.has("x") || !args.has("y")) return failure("Provide a visible label or x and y coordinates.")
-            SwipeGeometry.clamp(Point(args.optDouble("x", Double.NaN), args.optDouble("y", Double.NaN)),
-                snapshot.width, snapshot.height) to null
+            val x = args.optDouble("x", Double.NaN)
+            val y = args.optDouble("y", Double.NaN)
+            if (!x.isFinite() || !y.isFinite()) return failure("Coordinates must be finite numbers.")
+            SwipeGeometry.clamp(Point(x, y), snapshot.width, snapshot.height) to null
         }
         val via = phone.tap(pointAndTarget.first.x, pointAndTarget.first.y, TapKind.Single, pointAndTarget.second)
             ?: return failure("Android did not accept the tap.")
