@@ -66,6 +66,7 @@ class RimPilotAgent(context: Context, private val prefs: AppPrefs) {
             restored.forEach { message ->
                 history += JSONObject().put("role", message.role).put("content", message.content)
             }
+            compactHistory()
         }
     }
 
@@ -109,6 +110,7 @@ class RimPilotAgent(context: Context, private val prefs: AppPrefs) {
                 approval?.complete(false)
                 approval = null
                 _pending.value = null
+                compactHistory()
                 _busy.value = false
             }
         }
@@ -209,8 +211,25 @@ class RimPilotAgent(context: Context, private val prefs: AppPrefs) {
     }
 
     private fun appendMessage(message: ChatMessage) {
-        _messages.value = _messages.value + message
+        _messages.value = (_messages.value + message).takeLast(MAX_VISIBLE_MESSAGES)
         persistConversation()
+    }
+
+    /**
+     * Once a turn ends, discard raw screen snapshots and tool traces from the next model context.
+     * Keep only recent user and final assistant text, matching the optional encrypted local history.
+     */
+    private fun compactHistory() {
+        val system = history.firstOrNull { it.optString("role") == "system" }
+            ?: JSONObject().put("role", "system").put("content", SYSTEM_PROMPT)
+        val recent = _messages.value.takeLast(MAX_CONTEXT_MESSAGES)
+        history.clear()
+        history += system
+        recent.forEach { message ->
+            history += JSONObject()
+                .put("role", message.role)
+                .put("content", message.content.take(MAX_CONTEXT_CHARS))
+        }
     }
 
     private fun persistConversation() {
@@ -231,6 +250,9 @@ class RimPilotAgent(context: Context, private val prefs: AppPrefs) {
 
     private companion object {
         const val MAX_TOOL_ROUNDS = 8
+        const val MAX_CONTEXT_MESSAGES = 24
+        const val MAX_CONTEXT_CHARS = 6_000
+        const val MAX_VISIBLE_MESSAGES = 100
         const val APPROVAL_TIMEOUT_MS = 120_000L
 
         const val SYSTEM_PROMPT = """You are RimPilot, a helpful Android assistant. Reply in the user's language; use Persian when the user writes Persian.

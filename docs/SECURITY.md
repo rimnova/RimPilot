@@ -11,6 +11,6 @@
 
 Do not submit passwords, one-time codes, payment details, or other secrets to the assistant. Review OpenRouter's privacy and data-retention terms before using confidential information.
 
-- Local conversation history is off by default. When enabled, only user-authored text and final assistant replies are encrypted with a separate Android Keystore key; tool calls, screen snapshots, screen text, and API credentials are excluded. The last 100 messages are retained. The user can disable history or clear it from Settings.
+- Local conversation history is off by default. When enabled, only user-authored text and final assistant replies are encrypted with a separate Android Keystore key; tool calls, screen snapshots, screen text, and API credentials are excluded. The last 80 messages are retained. The user can disable history or clear it from Settings.
 - Microphone access is requested only after the user taps the push-to-talk control. The user must separately accept the voice disclosure. RimPilot prefers Android on-device speech recognition when available; the configured system recognizer may otherwise process audio outside the device. Voice consent can be revoked in Settings.
 - Text-to-speech uses the Android speech engine and does not send the assistant's reply back to OpenRouter. Persian voice availability depends on the installed Android TTS engine and voice data.

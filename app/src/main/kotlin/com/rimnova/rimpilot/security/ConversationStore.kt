@@ -124,8 +124,8 @@ class ConversationStore(context: Context) {
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val KEY_IV = "history_iv"
         const val KEY_DATA = "history_ciphertext"
-        const val MAX_MESSAGES = 100
-        const val MAX_MESSAGE_CHARS = 8_000
+        const val MAX_MESSAGES = 80
+        const val MAX_MESSAGE_CHARS = 4_000
         val ALLOWED_ROLES = setOf("user", "assistant")
     }
 }

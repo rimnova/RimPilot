@@ -68,9 +68,9 @@ class PhoneToolExecutor(context: Context, private val prefs: AppPrefs) {
         }
         val snapshot = phone.snapshot() ?: return failure("Could not read the current screen.")
         val visible = JSONArray()
-        snapshot.items.take(180).forEach { item ->
+        snapshot.items.take(120).forEach { item ->
             visible.put(JSONObject()
-                .put("text", item.text.take(200))
+                .put("text", item.text.take(160))
                 .put("x", item.centerX.toInt())
                 .put("y", item.centerY.toInt())
                 .put("width", item.width.toInt())
