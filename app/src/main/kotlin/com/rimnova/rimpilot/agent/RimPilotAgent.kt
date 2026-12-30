@@ -6,6 +6,8 @@ import com.rimnova.rimpilot.ai.OpenRouterClient
 import com.rimnova.rimpilot.ai.OpenRouterModel
 import com.rimnova.rimpilot.a11y.PilotAccessibilityService
 import com.rimnova.rimpilot.phone.PhoneToolExecutor
+import com.rimnova.rimpilot.security.ConversationStore
+import com.rimnova.rimpilot.security.StoredChatMessage
 import java.util.UUID
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -30,6 +32,7 @@ class RimPilotAgent(context: Context, private val prefs: AppPrefs) {
     private val appContext = context.applicationContext
     private val client = OpenRouterClient()
     private val phoneTools = PhoneToolExecutor(appContext, prefs)
+    private val conversationStore = ConversationStore(appContext)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val history = mutableListOf<JSONObject>(JSONObject()
         .put("role", "system")
@@ -55,6 +58,29 @@ class RimPilotAgent(context: Context, private val prefs: AppPrefs) {
 
     private var activeTurn: Job? = null
     private var approval: CompletableDeferred<Boolean>? = null
+
+    init {
+        if (prefs.saveConversationHistory.value) {
+            val restored = conversationStore.load()
+            _messages.value = restored.map { ChatMessage(id = it.id, role = it.role, content = it.content) }
+            restored.forEach { message ->
+                history += JSONObject().put("role", message.role).put("content", message.content)
+            }
+        }
+    }
+
+    fun setConversationPersistence(enabled: Boolean) {
+        prefs.setSaveConversationHistory(enabled)
+        if (enabled) persistConversation() else conversationStore.clear()
+    }
+
+    fun clearConversation() {
+        stop()
+        _messages.value = emptyList()
+        history.clear()
+        history += JSONObject().put("role", "system").put("content", SYSTEM_PROMPT)
+        conversationStore.clear()
+    }
 
     fun send(text: String) {
         val prompt = text.trim()
@@ -184,6 +210,18 @@ class RimPilotAgent(context: Context, private val prefs: AppPrefs) {
 
     private fun appendMessage(message: ChatMessage) {
         _messages.value = _messages.value + message
+        persistConversation()
+    }
+
+    private fun persistConversation() {
+        if (!prefs.saveConversationHistory.value) return
+        runCatching {
+            conversationStore.save(
+                _messages.value.map { StoredChatMessage(it.id, it.role, it.content) }
+            )
+        }.onFailure {
+            _error.value = "تاریخچهٔ رمزگذاری‌شده ذخیره نشد؛ فضای خالی دستگاه و وضعیت قفل امن اندروید را بررسی کن."
+        }
     }
 
     fun shutdown() {

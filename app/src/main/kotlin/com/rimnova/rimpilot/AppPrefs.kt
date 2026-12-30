@@ -26,6 +26,9 @@ class AppPrefs(context: Context) {
     private val _voiceDisclosureAccepted = MutableStateFlow(settings.getBoolean(KEY_VOICE_DISCLOSURE, false))
     val voiceDisclosureAccepted: StateFlow<Boolean> = _voiceDisclosureAccepted.asStateFlow()
 
+    private val _saveConversationHistory = MutableStateFlow(settings.getBoolean(KEY_SAVE_HISTORY, false))
+    val saveConversationHistory: StateFlow<Boolean> = _saveConversationHistory.asStateFlow()
+
     fun saveApiKey(value: String) {
         keyStore.write(value)
         _hasApiKey.value = true
@@ -61,11 +64,17 @@ class AppPrefs(context: Context) {
         _voiceDisclosureAccepted.value = accepted
     }
 
+    fun setSaveConversationHistory(enabled: Boolean) {
+        settings.edit().putBoolean(KEY_SAVE_HISTORY, enabled).apply()
+        _saveConversationHistory.value = enabled
+    }
+
     private companion object {
         const val KEY_MODEL = "selected_model"
         const val KEY_BLOCKED = "blocked_packages"
         const val KEY_DISCLOSURE = "screen_disclosure_accepted"
         const val KEY_VOICE_DISCLOSURE = "voice_disclosure_accepted"
+        const val KEY_SAVE_HISTORY = "save_conversation_history"
         const val DEFAULT_MODEL = "openai/gpt-4o-mini"
     }
 }
