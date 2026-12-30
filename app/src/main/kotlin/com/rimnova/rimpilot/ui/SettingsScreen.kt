@@ -295,7 +295,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                             Column(Modifier.weight(1f)) {
                                 Text("ذخیرهٔ رمزگذاری‌شدهٔ گفتگو")
                                 Text(
-                                    if (saveConversationHistory) "آخرین ۱۰۰ پیام متنی نگهداری می‌شوند."
+                                    if (saveConversationHistory) "آخرین ۸۰ پیام متنی نگهداری می‌شوند."
                                     else "تاریخچه پس از بسته‌شدن برنامه باقی نمی‌ماند.",
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
