@@ -45,12 +45,16 @@ class AccessibilityPhone(context: Context) : PhoneActions {
 
     private val service: PilotAccessibilityService? get() = PilotAccessibilityService.current
 
-    override fun readiness() = Readiness(
-        accessibility = service != null,
-        sdkInt = Build.VERSION.SDK_INT,
-        screenshotSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R,
-        imeAccess = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU,
-    )
+    override fun readiness(): Readiness {
+        val currentService = service
+        return Readiness(
+            accessibility = currentService != null,
+            sdkInt = Build.VERSION.SDK_INT,
+            screenshotSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R,
+            imeAccess = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                currentService?.inputMethod != null,
+        )
+    }
 
     override fun lastEventMs() = service?.lastEventMs ?: 0L
     override fun displaySizeDp(): Point = display.sizeDp()

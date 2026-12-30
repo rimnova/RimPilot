@@ -23,8 +23,11 @@ class PhoneToolExecutor(context: Context, private val prefs: AppPrefs) {
 
     fun approvalSummary(name: String, args: JSONObject): String {
         val targetApp = phone.activePackage()?.let { "در برنامهٔ $it" } ?: "در برنامهٔ فعال"
+        val tapTarget = args.optString("label").trim().ifBlank {
+            "نقطهٔ صفحه (x=${args.optDouble("x", 0.0).toInt()}، y=${args.optDouble("y", 0.0).toInt()} dp)"
+        }
         return when (name) {
-            "phone.tap" -> "روی «" + args.optString("label").ifBlank { "مختصات صفحه" } + "» $targetApp ضربه بزنم؟"
+            "phone.tap" -> "روی «" + tapTarget + "» $targetApp ضربه بزنم؟"
             "phone.type_text" -> "این متن را $targetApp در کادر فعال وارد کنم؟\n" + args.optString("text").take(160)
             "phone.swipe" -> "صفحهٔ $targetApp را به جهت «" + args.optString("direction") + "» حرکت بدهم؟"
             "phone.open_app" -> "برنامهٔ «" + args.optString("name") + "» را باز کنم؟"
