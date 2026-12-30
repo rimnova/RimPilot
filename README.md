@@ -2,24 +2,29 @@
 
 **Your Phone. Your AI. Your Rules.**
 
-RimPilot is an independent Android AI assistant project built around OpenRouter and on-device Android capabilities.
+RimPilot is an independent Android AI assistant powered by OpenRouter, with optional on-device Android Accessibility tools.
 
-## Project direction
+## Project status
 
-- Replace the original Muse service integration with OpenRouter.
-- Keep Android accessibility and local device actions as a separate, permission-gated capability layer.
-- Support OpenRouter model discovery and model-specific tool calling.
-- Keep API credentials on the device using Android's secure storage facilities.
-- Require explicit user confirmation for sensitive device actions.
+The original Android foundation and its Apache-2.0 notices have been imported. The Muse runtime integration is being replaced with a direct OpenRouter client and a local, permission-gated phone-action layer. This is an active development build, not a released APK.
 
-## Status
+## Principles
 
-Initial repository bootstrap. The migration is in progress; this repository is not yet a release build.
+- OpenRouter is the model gateway; the Android app connects directly over HTTPS.
+- API credentials are encrypted locally with Android Keystore and are never committed.
+- Screen contents are sent to the model only when the agent requests the screen-reading tool and the user has accepted the privacy disclosure.
+- Password fields are excluded from screen reading and text entry.
+- Taps, swipes, opening apps and text insertion require an in-app confirmation.
+- Blocked apps fail closed. There is no arbitrary shell, script, or remote command execution tool.
 
-## License and attribution
+## Build
 
-This project is being developed from the Apache-2.0-licensed MuseDive Android codebase. Original copyright notices, attribution, and third-party notices must remain intact for reused components. See [NOTICE](NOTICE), [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md), and [LICENSE](LICENSE).
+Requirements: JDK 17+, Android SDK platform 36, and Android Build Tools compatible with the Android Gradle Plugin version in gradle/libs.versions.toml.
 
-## Security
+Run: `./gradlew test assembleDebug`
 
-Never commit API keys, pairing secrets, signing keys, or personal device data.
+## Source and notices
+
+RimPilot is developed from the Apache-2.0-licensed MuseDive Android codebase. Reused components retain the upstream attribution and third-party notices. See LICENSE, NOTICE, and THIRD_PARTY_NOTICES.md.
+
+Never publish API keys, signing credentials, device data, or private screen content in issues.
