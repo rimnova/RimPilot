@@ -27,6 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -57,6 +58,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     val hasKey by app.prefs.hasApiKey.collectAsState()
     val model by app.prefs.selectedModel.collectAsState()
     val blocked by app.prefs.blockedPackages.collectAsState()
+    val disclosureAccepted by app.prefs.disclosureAccepted.collectAsState()
     val models by app.agent.models.collectAsState()
     val loading by app.agent.loadingModels.collectAsState()
     var apiKey by remember { mutableStateOf("") }
@@ -208,6 +210,23 @@ fun SettingsScreen(onBack: () -> Unit) {
                 Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)) {
                     Column(Modifier.fillMaxWidth().padding(14.dp)) {
                         Text("سرویس Accessibility فقط با فعال‌سازی دستی تو روشن می‌شود. دادهٔ صفحه تنها در پاسخ به درخواست ابزار و پس از پذیرش افشای حریم خصوصی به OpenRouter فرستاده می‌شود. اطلاعات محرمانه را وارد گفتگو نکن.")
+                        Row(
+                            Modifier.fillMaxWidth().padding(top = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text("اجازهٔ اشتراک‌گذاری متن صفحه")
+                                Text(
+                                    "با خاموش‌کردن این گزینه، ابزار خواندن صفحه دیگر قادر به ارسال محتوای صفحه برای مدل نیست.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = disclosureAccepted,
+                                onCheckedChange = app.prefs::setDisclosureAccepted
+                            )
+                        }
                         TextButton(onClick = {
                             runCatching { context.startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
                         }) { Text("بازکردن تنظیمات دسترس‌پذیری اندروید") }
